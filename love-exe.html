@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>love.exe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    background:#020402;
+    min-height:100vh;display:flex;align-items:center;justify-content:center;
+    padding:24px 14px;font-family:"VT323", monospace;
+  }
+  .crt{
+    width:100%;max-width:600px;
+    background:#031a05;
+    border-radius:14px;
+    padding:26px 26px 30px;
+    position:relative;overflow:hidden;
+    box-shadow:0 0 0 3px #0a3d12, 0 24px 60px rgba(0,0,0,0.7),
+      inset 0 0 90px rgba(0,255,90,0.08);
+  }
+  /* scanlines */
+  .crt::before{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+    background:repeating-linear-gradient(0deg, rgba(0,0,0,0.0) 0px, rgba(0,0,0,0.25) 2px, rgba(0,0,0,0.0) 3px);
+  }
+  /* flicker */
+  .crt::after{
+    content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+    background:radial-gradient(circle at 50% 50%, rgba(0,255,90,0.06), transparent 70%);
+    animation:flick 3s infinite;
+  }
+  @keyframes flick{0%,100%{opacity:1;}48%{opacity:0.9;}50%{opacity:0.7;}52%{opacity:0.95;}}
+  .bar{
+    display:flex;gap:7px;margin-bottom:16px;position:relative;z-index:4;
+  }
+  .bar i{width:12px;height:12px;border-radius:50%;display:block;}
+  .bar i:nth-child(1){background:#ff5f56;}
+  .bar i:nth-child(2){background:#ffbd2e;}
+  .bar i:nth-child(3){background:#27c93f;}
+  .screen{
+    color:#39ff5a;font-size:22px;line-height:1.5;
+    text-shadow:0 0 6px rgba(57,255,90,0.6);
+    position:relative;z-index:4;
+    min-height:340px;white-space:pre-wrap;
+  }
+  .screen .dim{color:#1f9e34;}
+  .screen .hot{color:#aaffb0;text-shadow:0 0 10px rgba(170,255,176,0.8);}
+  .cursor{display:inline-block;width:11px;height:20px;background:#39ff5a;
+    margin-left:2px;vertical-align:-3px;animation:blink 1s steps(1) infinite;
+    box-shadow:0 0 8px rgba(57,255,90,0.8);}
+  @keyframes blink{50%{opacity:0;}}
+  .runbtn{
+    margin-top:18px;position:relative;z-index:4;
+    font-family:"VT323",monospace;font-size:20px;
+    background:#072d0c;color:#39ff5a;border:2px solid #1f9e34;
+    padding:8px 22px;cursor:pointer;letter-spacing:1px;
+    text-shadow:0 0 6px rgba(57,255,90,0.6);transition:background .2s;
+  }
+  .runbtn:hover{background:#0c4214;}
+</style>
+</head>
+<body>
+  <div class="crt">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <div class="screen" id="screen"></div>
+    <button class="runbtn" id="runbtn" onclick="run()">▶ RUN love.exe</button>
+  </div>
+
+<script>
+  const lines = [
+    {t:"C:\\> love.exe --connect HIDAYA", c:"dim", d:30},
+    {t:"", d:200},
+    {t:"Pinging HIDAYA ............ reply: \"I love you\"", c:"hot", d:18},
+    {t:"Connecting to your heart .. STABLE", d:18},
+    {t:"", d:120},
+    {t:"AGENT ON THE LINE: HIDAYA", c:"hot", d:24},
+    {t:"--------------------------------", c:"dim", d:6},
+    {t:"  Your smile is my favorite thing.", d:20},
+    {t:"  Being with you feels like home.", d:20},
+    {t:"  You make me happier than anyone.", d:20},
+    {t:"  I am so lucky to have you.", d:20},
+    {t:"  You are kind, sweet, and beautiful.", d:20},
+    {t:"  I want to be by your side always.", d:20},
+    {t:"--------------------------------", c:"dim", d:6},
+    {t:"", d:160},
+    {t:"Scanning my feelings .......... done.", d:22},
+    {t:"Found: I love you. A lot.", c:"hot", d:24},
+    {t:"", d:120},
+    {t:"You are the most perfect, amazing girl", c:"hot", d:24},
+    {t:"I have ever seen in my whole life.", c:"hot", d:24},
+    {t:"", d:120},
+    {t:"RESULT: you are the one. 100% match.", c:"hot", d:28},
+    {t:"Status: connected to you, forever.", d:22},
+    {t:"", d:120},
+    {t:"C:\\> _", c:"dim", d:20, cursor:true}
+  ];
+
+  const screen = document.getElementById('screen');
+  let running = false;
+
+  async function type(str, cls){
+    const span = document.createElement('span');
+    if(cls) span.className = cls;
+    screen.appendChild(span);
+    for(const ch of str){
+      span.textContent += ch;
+      await wait(12 + Math.random()*22);
+    }
+    screen.appendChild(document.createTextNode("\n"));
+  }
+  function wait(ms){return new Promise(r=>setTimeout(r,ms));}
+
+  async function run(){
+    if(running) return;
+    running = true;
+    screen.textContent = "";
+    document.getElementById('runbtn').style.display = "none";
+    for(const ln of lines){
+      if(ln.d && ln.t==="") { await wait(ln.d); screen.appendChild(document.createTextNode("\n")); continue; }
+      await type(ln.t, ln.c);
+      if(ln.cursor){
+        const cur = document.createElement('span');
+        cur.className = 'cursor';
+        screen.appendChild(cur);
+      }
+      if(ln.d) await wait(ln.d);
+    }
+  }
+  // auto-run on load
+  window.addEventListener('load', ()=>setTimeout(run, 400));
+</script>
+</body>
+</html>
